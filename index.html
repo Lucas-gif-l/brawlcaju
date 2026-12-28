@@ -1,0 +1,1491 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Brawlcaju</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" href="./favicon.ico?v=3" type="image/x-icon">
+    <!-- CONFIGURAÇÃO DO PWA -->
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#087cff">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-title" content="Brawlcaju">
+</head>
+
+<body>
+
+    <!-- INTRODUÇÃO -->
+    <main id="intro" class="loading-screen">
+
+        <div class="loading-glow loading-glow-one"></div>
+
+        <div class="login-effects">
+            <div class="login-portal"></div>
+            <div class="login-energy login-energy-one"></div>
+            <div class="login-energy login-energy-two"></div>
+            <div class="login-particles"></div>
+        </div>
+
+        <div class="loading-glow loading-glow-two"></div>
+
+        <div class="loading-content">
+
+            <div class="loading-brand">
+                <img src="./logo.png" class="intro-logo" alt="Logo Brawlcaju">
+                <span class="loading-tagline">A ARENA ESTÁ QUASE PRONTA</span>
+            </div>
+
+            <div class="mascot-stage">
+                <div class="mascot-aura"></div>
+
+                <img
+                    src="./caju-mascote.png"
+                    class="mascot-image"
+                    alt="Mascote Brawlcaju"
+                >
+            </div>
+
+            <div class="loading-status">
+                <p id="loadingMessage">PREPARE-SE PARA A BATALHA</p>
+
+                <div class="loading-bar-row">
+                    <div class="loading-bar">
+                        <div class="loading-progress" id="loadingProgress"></div>
+                    </div>
+
+                    <span id="loadingPercentage">0%</span>
+                </div>
+
+                <span class="loading-caption">CARREGANDO A ARENA...</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- LOGIN -->
+    <main id="login" class="hidden login-screen">
+
+        <div class="login-effects">
+            <div class="login-portal"></div>
+            <div class="login-energy login-energy-one"></div>
+            <div class="login-energy login-energy-two"></div>
+            <div class="login-particles"></div>
+        </div>
+
+        <div class="login-container">
+
+            <div class="login-brand">
+                <img src="./logo.png" class="login-logo" alt="Logo Brawlcaju">
+                <h1>BRAWLCAJU</h1>
+            </div>
+            <!-- SELETOR DE TEMA -->
+<div class="theme-selector">
+
+    <span>ESCOLHA SEU TEMA</span>
+
+    <div class="theme-options">
+
+        <button type="button" class="theme-option active" data-theme="dark">
+            🌙 Escuro
+        </button>
+
+        <button type="button" class="theme-option" data-theme="light">
+            ☀️ Claro
+        </button>
+
+    </div>
+
+</div>
+
+            <p>Entre no campo de batalha!</p>
+
+            <form id="loginForm">
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Seu e-mail"
+                    autocomplete="email"
+                    required
+                >
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="button" id="togglePassword">
+                        Mostrar
+                    </button>
+                </div>
+
+                <button type="submit" id="loginButton">
+                    ENTRAR
+                </button>
+
+            </form>
+
+            <div style="margin-top:18px;text-align:center;">
+                <button
+                    type="button"
+                    id="showRegisterButton"
+                    style="background:transparent;border:0;color:#60a5fa;cursor:pointer;font-weight:700;"
+                >
+                    Tenho um convite — criar conta
+                </button>
+            </div>
+
+            <form id="registerForm" class="hidden" style="margin-top:22px;">
+
+                <h2 style="margin:0 0 4px;">Criar conta</h2>
+
+                <p style="margin:0 0 6px;">
+                    O cadastro exige um convite válido e confirmação do e-mail.
+                </p>
+
+                <input
+                    type="text"
+                    id="registerName"
+                    placeholder="Nome completo"
+                    autocomplete="name"
+                    required
+                    maxlength="100"
+                >
+
+                <input
+                    type="text"
+                    id="registerUsername"
+                    placeholder="Nome de usuário"
+                    autocomplete="username"
+                    required
+                    maxlength="30"
+                >
+
+                <input
+                    type="email"
+                    id="registerEmail"
+                    placeholder="Seu e-mail"
+                    autocomplete="email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Crie uma senha (mínimo 8 caracteres)"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <input
+                    type="text"
+                    id="registerInviteCode"
+                    placeholder="Código do convite (CAJU-...)"
+                    required
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+                <button type="submit" id="registerButton">
+                    CRIAR CONTA
+                </button>
+
+                <button
+                    type="button"
+                    id="backToLoginButton"
+                    style="background:transparent;border:0;color:#60a5fa;cursor:pointer;"
+                >
+                    Voltar para entrar
+                </button>
+
+            </form>
+
+        </div>
+    </main>
+
+    <!-- PAINEL PRINCIPAL -->
+    <main id="dashboard" class="hidden">
+
+        <div class="dashboard-particles"></div>
+
+        <!-- NOVA BARRA SUPERIOR -->
+        
+<header class="topbar">
+
+    <!-- LOGO -->
+    <div class="topbar-brand">
+        <img src="./logo.png" alt="Brawlcaju">
+        <h2>BRAWL<span>CAJU</span></h2>
+    </div>
+
+    <!-- MENU PRINCIPAL -->
+    <nav class="topbar-menu">
+
+        <button class="menu-item active" data-page="overview">
+            <span>⌂</span> Início
+        </button>
+
+        <button class="menu-item" data-page="players">
+            <span>♟</span> Jogadores
+        </button>
+
+        <button class="menu-item" data-page="trofeus">
+            <span>🏆</span> Troféus
+        </button>
+
+        <button class="menu-item" data-page="invites">
+            <span>✉</span> Convites
+        </button>
+
+        <button class="menu-item" data-page="rankings">
+            <span>🏆</span> Rankings
+        </button>
+
+        <button class="menu-item" data-page="competitions">
+            <span>⚔</span> Competições
+        </button>
+
+        <!-- MENU MAIS -->
+        <details class="topbar-more">
+
+            <summary class="menu-more-button">
+                Mais <span>▾</span>
+            </summary>
+
+            <div class="topbar-dropdown">
+
+                <button class="menu-item" data-page="admins">
+                    <span>♛</span> Administradores
+                </button>
+                <button class="menu-item" data-page="avaliarMissoes">
+    <span>📋</span> Avaliar Missões
+</button>
+
+                <button class="menu-item" data-page="rewards">
+                    <span>💎</span> Premiações
+                </button>
+
+                <button class="menu-item" data-page="news">
+                    <span>▤</span> Notícias
+                </button>
+
+                <button class="menu-item" data-page="profile">
+    <span>👤</span> Perfil
+</button>
+
+                <button class="menu-item" data-page="settings">
+                    <span>⚙</span> Configurações
+                </button>
+
+            </div>
+
+        </details>
+
+    </nav>
+
+    <!-- USUÁRIO -->
+    <div class="topbar-user">
+
+        <div class="topbar-online">
+            <span class="status-dot"></span>
+            ONLINE
+        </div>
+
+        <div class="profile-avatar" id="profileAvatar">
+            <img
+                id="profileAvatarImage"
+                class="hidden"
+                alt="Foto de perfil"
+            >
+            <span id="profileAvatarLetter">B</span>
+        </div>
+
+        <div class="profile-identity">
+            <strong id="dashboardName">Jogador</strong>
+            <small id="dashboardRole">Usuário</small>
+        </div>
+
+        <label
+            for="profilePhotoInput"
+            class="change-photo"
+            title="Alterar foto"
+        >
+            📷
+        </label>
+
+        <input
+            type="file"
+            id="profilePhotoInput"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+        >
+
+        <button id="logoutButton" class="logout-button">
+            ↪ Sair
+        </button>
+
+    </div>
+
+</header>
+
+
+        <!-- CONTEÚDO DO PAINEL -->
+        <section class="dashboard-content">
+
+            <!-- CABEÇALHO -->
+            <header class="dashboard-header">
+
+                <div>
+                    <p class="header-subtitle">CENTRAL DE COMANDO</p>
+                    <h1 id="pageTitle">Visão geral</h1>
+                </div>
+
+                <!-- SEQUÊNCIA DE DIAS -->
+                <div class="streak-container">
+
+                    <div class="streak-info">
+                        <span class="streak-fire">🔥</span>
+                        <strong id="streakCount">0</strong>
+                        <span>dias seguidos</span>
+                    </div>
+
+                    <div class="streak-week" id="streakWeek">
+                        <span>SEG</span>
+                        <span>TER</span>
+                        <span>QUA</span>
+                        <span>QUI</span>
+                        <span>SEX</span>
+                        <span>SÁB</span>
+                        <span>DOM</span>
+                    </div>
+
+                </div>
+
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    BRAWLCAJU ONLINE
+                </div>
+
+            </header>
+
+            <!-- VISÃO GERAL -->
+            <section id="overviewPage" class="dashboard-page">
+
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <p>SEJA BEM-VINDO AO BRAWLCAJU</p>
+
+        <h2>Prepare-se para dominar a arena!</h2>
+
+        <span>
+            A competição começa aqui. Confira os rankings,
+            acompanhe seus troféus e conquiste seu lugar no topo!
+        </span>
+    </div>
+
+  <div class="welcome-mascot">
+    <img src="./caju-animacao.gif" alt="Mascote Caju animado">
+</div>
+
+    <div class="welcome-decoration">🏆</div>
+</div>
+
+
+                <h2 class="section-heading">Resumo da plataforma</h2>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-icon">♟</div>
+                        <p>JOGADORES</p>
+                        <strong id="overviewTotalPlayers">--</strong>
+                        <small>Total cadastrado</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <p>APROVADOS</p>
+                        <strong id="overviewApprovedPlayers">--</strong>
+                        <small>Jogadores liberados</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">◷</div>
+                        <p>PENDENTES</p>
+                        <strong id="overviewPendingPlayers">--</strong>
+                        <small>Aguardando aprovação</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">♛</div>
+                        <p>ADMINISTRADORES</p>
+                        <strong id="overviewAdmins">--</strong>
+                        <small>Administradores cadastrados</small>
+                    </article>
+
+                </div>
+
+                    <!-- TOP 3 JOGADORES -->
+    <section class="top3-section">
+        <div class="top3-header">
+            <div>
+                <h2>🏆 Top 3 da Rua</h2>
+                <p>Os jogadores com mais troféus na conta.</p>
+            </div>
+        </div>
+
+        <div id="top3Jogadores" class="top3-grid">
+            <p>Carregando os melhores jogadores...</p>
+        </div>
+    </section>
+
+
+                <article class="content-card notification-settings-card">
+
+    <h3>🔔 Notificações do Brawlcaju</h3>
+
+    <p>
+        Receba comunicados, novidades e avisos importantes
+        da nossa comunidade, mesmo quando não estiver no site.
+    </p>
+
+    <button type="button" id="ativarNotificacoes">
+        🔔 ATIVAR NOTIFICAÇÕES
+    </button>
+
+    <small id="statusNotificacoes">
+        Notificações ainda não configuradas.
+    </small>
+
+</article>
+
+<!-- CENTRAL DE AVISOS -->
+<div class="content-card announcements-card">
+
+    <h2>📢 Central de Avisos</h2>
+    <p>Fique por dentro das novidades e comunicados do Brawlcaju.</p>
+
+    <!-- FORMULÁRIO PARA DONO E ADMINISTRADORES -->
+    <div id="painelPublicarAviso" hidden>
+
+        <h3>Publicar novo aviso</h3>
+
+        <input
+            type="text"
+            id="tituloAviso"
+            placeholder="Título do aviso"
+        >
+
+        <textarea
+            id="descricaoAviso"
+            placeholder="Escreva o comunicado..."
+        ></textarea>
+
+        <select id="categoriaAviso">
+            <option value="Geral">Geral</option>
+            <option value="Importante">Importante</option>
+            <option value="Campeonato">Campeonato</option>
+            <option value="Atualização">Atualização</option>
+        </select>
+
+        <label>
+            <input type="checkbox" id="avisoImportante">
+            Destacar como aviso importante
+        </label>
+
+        <button type="button" id="publicarAviso">
+            📢 PUBLICAR AVISO
+        </button>
+
+    </div>
+
+    <h3>Comunicados publicados</h3>
+
+    <p id="totalAvisos">0 avisos</p>
+
+    <div id="listaAvisos">
+        <p>Carregando avisos...</p>
+    </div>
+
+</div>
+
+<!-- CENTRAL DE ATIVIDADES RECENTES -->
+<div class="content-card">
+    <h2>📋 Atividades Recentes</h2>
+    <p>Acompanhe as últimas ações realizadas pelos jogadores.</p>
+
+    <div id="listaAtividadesRecentes">
+        <p>Carregando atividades...</p>
+    </div>
+</div>
+            </section>
+
+<!-- JORNAL BRAWLCAJU -->
+<section id="newsPage" class="dashboard-page hidden">
+
+    <!-- CABEÇALHO DO JORNAL -->
+<div class="jornal-header">
+
+    <div class="jornal-identificacao">
+        <span class="jornal-etiqueta">BRAWLCAJU NEWS</span>
+        <span class="jornal-subtitulo">CENTRAL DE NOTÍCIAS</span>
+    </div>
+
+    <h2>📰 Jornal Brawlcaju</h2>
+
+    <p>
+        Fique por dentro das novidades, atualizações,
+        eventos e mudanças do Brawl Stars.
+    </p>
+
+    <!-- IMAGEM PRINCIPAL -->
+    <div class="jornal-banner">
+        <img
+            src="./banner-jornal.png"
+            alt="Banner do Jornal Brawlcaju"
+        >
+    </div>
+
+</div>
+
+    <!-- PAINEL EXCLUSIVO DO DONO -->
+    
+<!-- GERENCIADOR DE NOTÍCIAS -->
+<article id="painelGerenciarNoticias" class="news-admin-panel" hidden>
+
+    <!-- CABEÇALHO ADMINISTRATIVO -->
+    <div class="news-admin-header">
+
+        <div>
+            <span class="news-eyebrow">ÁREA EXCLUSIVA DO DONO</span>
+            <h3>⚙️ Gerenciador de Notícias</h3>
+            <p>
+                Controle as publicações e mantenha a comunidade
+                atualizada com as novidades do Brawl Stars.
+            </p>
+        </div>
+
+        <div class="news-admin-icon">📰</div>
+
+    </div>
+
+    <!-- NOTÍCIAS PENDENTES -->
+    <div class="news-admin-section">
+
+        <div class="news-section-heading">
+            <div>
+                <span class="news-section-label">MODERAÇÃO</span>
+                <h4>⏳ Notícias aguardando aprovação</h4>
+                <p>Revise as notícias antes de publicá-las.</p>
+            </div>
+        </div>
+
+        <div id="listaNoticiasPendentes">
+            <p>Carregando notícias pendentes...</p>
+        </div>
+
+    </div>
+
+    <!-- DIVISÓRIA -->
+    <div class="news-admin-divider"></div>
+
+    <!-- CADASTRO -->
+    <div class="news-admin-section">
+
+        <div class="news-section-heading">
+            <div>
+                <span class="news-section-label">NOVA PUBLICAÇÃO</span>
+                <h4>＋ Cadastrar nova notícia</h4>
+                <p>Preencha as informações para enviar uma notícia.</p>
+            </div>
+        </div>
+
+        <div class="form-noticia">
+
+            <!-- INFORMAÇÕES PRINCIPAIS -->
+            <div class="news-form-group">
+
+                <label for="tituloNoticia">
+                    Título da notícia
+                </label>
+
+                <input
+                    type="text"
+                    id="tituloNoticia"
+                    placeholder="Ex.: Nova atualização do Brawl Stars"
+                >
+
+            </div>
+
+            <div class="news-form-group">
+
+                <label for="resumoNoticia">
+                    Resumo da notícia
+                </label>
+
+                <textarea
+                    id="resumoNoticia"
+                    rows="5"
+                    placeholder="Explique brevemente o que aconteceu..."
+                ></textarea>
+
+            </div>
+
+            <div class="news-form-group">
+
+                <label for="categoriaNoticia">
+                    Categoria
+                </label>
+
+                <select id="categoriaNoticia">
+
+                    <option value="Atualizações">Atualizações</option>
+                    <option value="Brawlers">Novos Brawlers</option>
+                    <option value="Balanceamento">Buffs e Nerfs</option>
+                    <option value="Eventos">Eventos</option>
+                    <option value="Meta">Meta</option>
+
+                </select>
+
+            </div>
+
+            <!-- INFORMAÇÕES COMPLEMENTARES -->
+            <div class="news-form-divider"></div>
+
+            <div class="news-form-subtitle">
+                <strong>🔗 Informações complementares</strong>
+                <span>Imagem, fonte e referência da notícia.</span>
+            </div>
+
+            <div class="news-form-group">
+
+                <label for="imagemNoticia">
+                    URL da imagem
+                </label>
+
+                <input
+                    type="url"
+                    id="imagemNoticia"
+                    placeholder="https://..."
+                >
+
+            </div>
+
+            <div class="news-form-group">
+
+                <label for="linkNoticia">
+                    Link original
+                </label>
+
+                <input
+                    type="url"
+                    id="linkNoticia"
+                    placeholder="https://..."
+                >
+
+            </div>
+
+            <div class="news-form-group">
+
+                <label for="fonteNoticia">
+                    Fonte da notícia
+                </label>
+
+                <input
+                    type="text"
+                    id="fonteNoticia"
+                    placeholder="Ex.: Supercell"
+                >
+
+            </div>
+
+            <!-- BOTÃO -->
+            <div class="news-form-actions">
+
+                <button
+                    type="button"
+                    id="cadastrarNoticia"
+                >
+                    <span>＋</span>
+                    Cadastrar notícia
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</article>
+<!-- FIM DO GERENCIADOR -->
+
+
+    <!-- NOTÍCIA EM DESTAQUE -->
+    <article class="content-card">
+
+        <h3>🔥 Destaque</h3>
+
+        <div id="noticiaDestaque">
+            <p>As principais notícias aparecerão aqui.</p>
+        </div>
+
+    </article>
+
+    <!-- FILTROS -->
+    <article class="content-card">
+
+        <h3>🔎 Explorar notícias</h3>
+
+        <select id="filtroCategoriaNoticias">
+            <option value="Todas">Todas as notícias</option>
+            <option value="Atualizações">Atualizações</option>
+            <option value="Brawlers">Novos Brawlers</option>
+            <option value="Balanceamento">Buffs e Nerfs</option>
+            <option value="Eventos">Eventos</option>
+            <option value="Meta">Meta</option>
+        </select>
+       
+
+    </article>
+
+    
+<!-- CENTRAL DE NOTÍCIAS BRAWLCAJU -->
+<section class="news-center">
+
+    <div class="news-center-header">
+
+        <div>
+            <span class="news-eyebrow">BRAWLCAJU • INFORMAÇÃO</span>
+            <h2>📰 Últimas notícias</h2>
+            <p>Fique por dentro das novidades do universo Brawl Stars.</p>
+        </div>
+
+        <div class="news-header-icon">🗞️</div>
+
+    </div>
+
+    <div id="listaNoticiasPublicadas" class="news-grid">
+
+        <p>Carregando notícias...</p>
+
+    </div>
+
+</section>
+<!-- FIM DA CENTRAL DE NOTÍCIAS -->
+
+<!-- FIM DO JORNAL BRAWLCAJU -->
+</section>
+            <!-- GERENCIAMENTO DE JOGADORES -->
+            <section id="playersPage" class="dashboard-page hidden">
+
+                <div class="players-intro">
+                    <div>
+                        <p class="header-subtitle">CENTRAL DE GERENCIAMENTO</p>
+                        <h2>Gerenciamento de jogadores</h2>
+                        <p>
+                            Gerencie os participantes e acompanhe
+                            as solicitações de entrada no Brawlcaju.
+                        </p>
+                    </div>
+
+                    <div class="banner-icon">♟</div>
+                </div>
+
+                <!-- INDICADORES -->
+                <div class="stats-grid players-stats">
+
+                    <article class="stat-card">
+                        <div class="stat-icon">♟</div>
+                        <p>TOTAL DE JOGADORES</p>
+                        <strong id="totalPlayers">--</strong>
+                        <small>Contas cadastradas</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <p>APROVADOS</p>
+                        <strong id="approvedPlayers">--</strong>
+                        <small>Jogadores liberados</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">◷</div>
+                        <p>PENDENTES</p>
+                        <strong id="pendingPlayers">--</strong>
+                        <small>Aguardando aprovação</small>
+                    </article>
+
+                </div>
+
+                <!-- LISTA DE JOGADORES -->
+                <article class="content-card players-management-card">
+
+                    <div class="players-list-header">
+                        <div>
+                            <h3>Lista de jogadores</h3>
+                            <p>Consulte e gerencie os participantes.</p>
+                        </div>
+                    </div>
+
+                    <div class="players-toolbar">
+
+                        <input
+                            type="search"
+                            id="playerSearch"
+                            placeholder="Pesquisar por nome ou usuário..."
+                            aria-label="Pesquisar jogadores"
+                        >
+
+                        <select
+                            id="playerStatusFilter"
+                            aria-label="Filtrar por situação"
+                        >
+                            <option value="todos">Todos os jogadores</option>
+                            <option value="aprovado">Aprovados</option>
+                            <option value="pendente">Pendentes</option>
+                            <option value="rejeitado">Rejeitados</option>
+                        </select>
+
+                    </div>
+
+                    <div id="playersList" class="players-list">
+
+                        <div class="players-empty">
+                            <div class="empty-icon">♟</div>
+                            <h3>Carregando jogadores...</h3>
+                            <p>
+                                As informações dos participantes aparecerão aqui.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- GERENCIAMENTO DE CONVITES -->
+            <section id="invitesPage" class="dashboard-page hidden">
+
+                <div class="content-card" style="margin-bottom:18px;">
+
+                    <p class="header-subtitle">ACESSO CONTROLADO</p>
+
+                    <h2>Central de convites</h2>
+
+                    <p>
+                        Gere convites individuais para novos jogadores.
+                        Cada código pode ser usado uma única vez e expira em 7 dias.
+                    </p>
+
+                    <button
+                        type="button"
+                        id="generateInviteButton"
+                        style="margin-top:14px;padding:12px 18px;border:0;border-radius:8px;background:#2563eb;color:white;font-weight:700;cursor:pointer;"
+                    >
+                        ＋ GERAR CONVITE
+                    </button>
+
+                    <div
+                        id="newInviteResult"
+                        class="hidden"
+                        style="margin-top:16px;padding:14px;border:1px solid rgba(96,165,250,.45);border-radius:10px;overflow-wrap:anywhere;"
+                    >
+
+                        <p style="margin:0 0 8px;">
+                            Convite criado. Copie o código ou compartilhe o link:
+                        </p>
+
+                        <strong
+                            id="newInviteCode"
+                            style="font-size:18px;letter-spacing:1px;"
+                        ></strong>
+
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                            <button type="button" id="copyInviteCodeButton">
+                                Copiar código
+                            </button>
+
+                            <button type="button" id="copyInviteLinkButton">
+                                Copiar link
+                            </button>
+                        </div>
+
+                        <small id="inviteCopyFeedback" aria-live="polite"></small>
+
+                    </div>
+
+                </div>
+
+                <article class="content-card">
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+
+                        <div>
+                            <h3>Histórico de convites</h3>
+                            <p>Códigos usados, disponíveis, expirados ou revogados.</p>
+                        </div>
+
+                        <button type="button" id="refreshInvitesButton">
+                            Atualizar
+                        </button>
+
+                    </div>
+
+                    <div id="invitesList" style="margin-top:16px;">
+                        <p>Abra esta área para carregar os convites.</p>
+                    </div>
+
+                </article>
+
+            </section>
+
+
+<!-- RANKINGS -->
+
+<section id="rankingsPage" class="dashboard-page hidden">
+
+    <div class="content-card ranking-container">
+
+        <div class="ranking-header">
+            <h2>🏆 Ranking Brawlcaju</h2>
+            <p>Acompanhe a classificação e o desempenho dos jogadores.</p>
+        </div>
+
+        <div class="ranking-tabs">
+            <button class="ranking-tab active" data-season="atual">
+                🏆 Temporada atual
+            </button>
+
+            <button class="ranking-tab" data-season="anterior">
+                🥇 Temporada anterior
+            </button>
+        </div>
+
+        <div id="rankingAtual" class="ranking-content">
+
+            <div class="ranking-section ranking-geral">
+
+                <h3>🏆 Ranking Geral</h3>
+                <p>Jogadores com maior quantidade de troféus na conta.</p>
+
+                <div id="rankingGeralResultado">
+                    <p>Carregando classificação geral...</p>
+                </div>
+
+            </div>
+
+            <div class="ranking-section ranking-brawler">
+
+                <h3>⭐ Ranking por Brawler</h3>
+                <p>Descubra quem é o melhor jogador com cada Brawler.</p>
+
+                <div class="form-group">
+                    <label for="seletorRankingBrawler">
+                        Escolha um Brawler
+                    </label>
+
+                    <select id="seletorRankingBrawler">
+                        <option value="">Selecione um Brawler</option>
+                    </select>
+                </div>
+
+                <div id="rankingBrawlerResultado">
+                    <p>Selecione um Brawler para visualizar o ranking.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        
+<div id="rankingAnterior" class="ranking-content hidden">
+
+    <div class="ranking-section">
+        <h3>🥇 Classificação anterior</h3>
+        <p>Confira os resultados da temporada encerrada.</p>
+
+        <div id="resultadoRankingAnterior">
+            <p>Carregando classificação...</p>
+        </div>
+    </div>
+
+    <div class="ranking-section">
+        <h3>🏆 Histórico por Brawler</h3>
+        <p>Consulte os troféus de cada Brawler na temporada encerrada.</p>
+
+        <select id="seletorHistoricoBrawler">
+            <option value="">Selecione um Brawler</option>
+        </select>
+
+        <div id="resultadoHistoricoBrawler">
+            <p>Selecione um Brawler para consultar.</p>
+        </div>
+    </div>
+
+</div>
+
+        <!-- ENCERRAR TEMPORADA -->
+<div class="content-card" id="encerrarTemporadaArea">
+    <h3>⚙️ Administração de temporadas</h3>
+    <p>Encerre a temporada atual e registre os troféus dos jogadores no histórico.</p>
+
+    <input
+        type="text"
+        id="nomeTemporadaEncerrar"
+        placeholder="Nome da próxima temporada"
+    >
+
+    <button id="encerrarTemporada">
+        ENCERRAR TEMPORADA
+    </button>
+</div>
+    </div>
+
+</section>
+
+ 
+           
+
+<!-- PÁGINA DE TROFÉUS -->
+<section id="trofeusPage" class="dashboard-page hidden">
+
+    <div class="content-card">
+        <h2>🏆 Gerenciar Troféus</h2>
+        <p>Selecione um jogador para cadastrar ou atualizar seus troféus.</p>
+
+        <div class="form-group">
+            <label for="seletorJogadorTrofeus">Jogador</label>
+            <select id="seletorJogadorTrofeus">
+                <option value="">Selecione um jogador</option>
+            </select>
+        </div>
+
+        <div class="form-group trofeus-conta">
+    <label for="trofeusTotaisConta">
+        🏆 Troféus totais da conta
+    </label>
+
+    <input
+        type="number"
+        id="trofeusTotaisConta"
+        min="0"
+        placeholder="Digite os troféus totais do jogador"
+    >
+</div>
+        <div id="listaTrofeusBrawlers"></div>
+
+        <button id="salvarTrofeus" class="btn-primary">
+            Salvar todos os troféus
+        </button>
+    </div>
+
+</section>
+
+
+<!-- CENTRAL DE MISSÕES -->
+<section id="competitionsPage" class="dashboard-page hidden">
+
+    <div class="content-card">
+        <h2>⚔️ Central de Missões</h2>
+        <p>Complete desafios, acumule pontos e dispute as premiações do mês!</p>
+    </div>
+
+   
+<!-- MISSÕES DISPONÍVEIS -->
+<div class="content-card">
+    <h2>🎯 Missões disponíveis</h2>
+
+    <div id="listaMissoes">
+
+        <!-- MISSÃO DE SEGUNDA -->
+        <article class="mission-card" data-missao-dia="segunda">
+
+            <h3>🏆 Missão de segunda — Brawler para 2K</h3>
+
+            <p>Escolha um Brawler e tente alcançar pelo menos 2.000 troféus!</p>
+
+            <label for="brawlerMissao2k">Escolha seu Brawler:</label>
+
+            <select id="brawlerMissao2k">
+                <option value="">Selecione um Brawler</option>
+            </select>
+
+            <div class="form-group">
+                <label for="printInicial2k">📸 Print dos troféus antes de jogar</label>
+                <input type="file" id="printInicial2k" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="printFinal2k">📸 Print dos troféus depois de jogar</label>
+                <input type="file" id="printFinal2k" accept="image/*">
+            </div>
+
+            <button type="button" id="enviarMissao2k">
+                ENVIAR COMPROVANTES
+            </button>
+
+            <small>Prazo para jogar e enviar: até 23h.</small>
+
+        </article>
+
+        <!-- MISSÃO DE TERÇA -->
+        <article class="mission-card" data-missao-dia="terca">
+
+            <h3>⭐ Missão de terça — Troféus da conta</h3>
+
+            <p>Ganhe o máximo de troféus possível durante o dia!</p>
+
+            <div class="form-group">
+                <label for="printInicialConta">📸 Print dos troféus da conta no início</label>
+                <input type="file" id="printInicialConta" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="printFinalConta">📸 Print dos troféus da conta no final</label>
+                <input type="file" id="printFinalConta" accept="image/*">
+            </div>
+
+            <button type="button" id="enviarMissaoConta">
+                ENVIAR COMPROVANTES
+            </button>
+
+            <small>Prazo para jogar e enviar: até 23h.</small>
+
+        </article>
+
+    </div>
+</div>
+
+
+    <!-- MINHAS MISSÕES -->
+    <div class="content-card">
+        <h2>📋 Minhas missões</h2>
+
+        <div id="minhasMissoes">
+            <p>Você poderá acompanhar suas missões e comprovantes enviados aqui.</p>
+        </div>
+    </div>
+
+    <!-- RANKING MENSAL -->
+    <div class="content-card">
+        <h2>🏆 Ranking mensal</h2>
+
+        <div id="rankingMensal">
+            <p>O ranking dos jogadores aparecerá aqui.</p>
+        </div>
+    </div>
+
+   <!-- ATALHO PARA PREMIAÇÕES -->
+<div class="content-card">
+    <h2>🎁 Premiações</h2>
+
+    <p>
+        Acesse a página de premiações para conferir
+        as recompensas e os campeões.
+    </p>
+
+    <button
+        type="button"
+        class="menu-item"
+        data-page="rewards"
+    >
+        🏆 IR PARA PREMIAÇÕES
+    </button>
+</div>
+
+</section>
+<!-- PÁGINA DE HISTÓRICO DE AVALIAÇÕES -->
+
+<!-- PÁGINA DE HISTÓRICO DE AVALIAÇÕES -->
+<section id="avaliarMissoesPage" class="dashboard-page hidden">
+
+    <!-- BOTÃO DE ACESSO AO HISTÓRICO -->
+    <button
+        type="button"
+        id="abrirHistoricoAvaliacoes"
+        class="content-card"
+        style="width:100%;text-align:left;cursor:pointer;"
+    >
+        <h2>📋 Histórico de Avaliações</h2>
+
+        <p>
+            Confira os comprovantes enviados pelos jogadores,
+            avalie os resultados e acompanhe as missões já avaliadas.
+        </p>
+
+        <strong>CLIQUE PARA ACESSAR →</strong>
+    </button>
+
+    <!-- CONTEÚDO DO HISTÓRICO -->
+    <div id="conteudoHistoricoAvaliacoes" class="hidden">
+
+        <div class="content-card">
+            <button type="button" id="voltarHistoricoAvaliacoes">
+                ← Voltar
+            </button>
+
+            <h2>📋 Histórico de Avaliações</h2>
+        </div>
+
+        <div class="content-card">
+            <h2>📥 Envios pendentes</h2>
+            <div id="listaAvaliarMissoes">
+                <p>Carregando envios...</p>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2>✅ Missões aprovadas</h2>
+            <div id="listaMissoesAprovadas">
+                <p>As missões aprovadas aparecerão aqui.</p>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2>❌ Missões rejeitadas</h2>
+            <div id="listaMissoesRejeitadas">
+                <p>As missões rejeitadas aparecerão aqui.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PÁGINA DE ADMINISTRADORES -->
+<section id="adminsPage" class="dashboard-page hidden">
+
+    <div class="content-card">
+
+        <p class="header-subtitle">CONTROLE DE ACESSO</p>
+
+        <h2>♛ Administradores do Brawlcaju</h2>
+
+        <p>
+            Confira os administradores responsáveis
+            pela organização da nossa comunidade.
+        </p>
+
+        <div id="adminsList" style="margin-top:20px;">
+            <p>Carregando administradores...</p>
+        </div>
+
+    </div>
+
+</section>
+<!-- PÁGINA DE PERFIL -->
+<section id="profilePage" class="dashboard-page hidden">
+
+    <div class="content-card">
+
+        <p class="header-subtitle">MINHA CONTA</p>
+
+        <h2>👤 Meu Perfil</h2>
+
+        <p>Confira suas informações no Brawlcaju.</p>
+
+        <div class="profile-settings-card">
+
+            <div class="profile-avatar">
+                <img id="settingsAvatarImage" class="hidden" alt="Foto de perfil">
+                <span id="settingsAvatarLetter">B</span>
+            </div>
+
+            <h3 id="settingsProfileName">Jogador</h3>
+            <p id="settingsProfileRole">USUÁRIO</p>
+
+            <div class="settings-fields">
+
+                <label>Nome completo</label>
+                <input type="text" id="settingsName" readonly>
+
+                <label>Nome de usuário</label>
+<input type="text" id="settingsUsername" readonly>
+
+<label>E-mail</label>
+<input type="email" id="settingsEmail" readonly>
+
+<label>Tipo de conta</label>
+<input type="text" id="settingsRole" readonly>
+
+<label>Status da conta</label>
+<input type="text" id="settingsStatus" readonly>
+            </div>
+
+        </div>
+
+<!-- CENTRAL DE SEGURANÇA -->
+<div class="profile-settings-card">
+
+    <h3>🔐 Segurança da conta</h3>
+
+    <p>Altere sua senha de acesso ao Brawlcaju.</p>
+
+    <!-- SEGURANÇA DA CONTA -->
+<div class="content-card">
+
+    <h3>🔒 Segurança da conta</h3>
+
+    <p>
+        Altere sua senha de acesso ao Brawlcaju.
+    </p>
+
+    <div class="password-field">
+        <input
+            type="password"
+            id="novaSenha"
+            placeholder="Digite sua nova senha"
+        >
+
+        <button
+            type="button"
+            class="toggle-password"
+            data-target="novaSenha"
+        >
+            Mostrar
+        </button>
+    </div>
+
+    <div class="password-field">
+        <input
+            type="password"
+            id="confirmarNovaSenha"
+            placeholder="Digite a senha novamente"
+        >
+
+        <button
+            type="button"
+            class="toggle-password"
+            data-target="confirmarNovaSenha"
+        >
+            Mostrar
+        </button>
+    </div>
+
+    <button type="button" id="alterarSenhaButton">
+        ALTERAR SENHA
+    </button>
+
+    <p id="senhaFeedback"></p>
+
+</div>
+
+</div>
+
+    </div>
+
+</section>
+
+<!-- RODAPÉ E DIREITOS AUTORAIS -->
+<footer class="brawlcaju-footer">
+    <p>
+        © 2026 <strong>Brawlcaju</strong>. Todos os direitos reservados.
+    </p>
+
+    <small>
+        Desenvolvido para a nossa comunidade.
+    </small>
+</footer>
+
+<!-- PÁGINA DE CONFIGURAÇÕES -->
+<section id="settingsPage" class="dashboard-page hidden">
+
+    <div class="content-card">
+
+        <p class="header-subtitle">PERSONALIZAÇÃO</p>
+
+        <h2>⚙️ Configurações do Brawlcaju</h2>
+
+        <p>
+            Personalize sua experiência e gerencie as preferências
+            da sua conta.
+        </p>
+
+    </div>
+
+    <!-- APARÊNCIA -->
+    <div class="content-card">
+
+        <h3>🎨 Aparência</h3>
+
+        <p>Escolha o tema visual do Brawlcaju.</p>
+
+        <div class="theme-options">
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme="dark"
+            >
+                🌙 Escuro
+            </button>
+
+            <button
+                type="button"
+                class="theme-option"
+                data-theme="light"
+            >
+                ☀️ Claro
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- INFORMAÇÕES -->
+    <div class="content-card">
+
+        <h3>ℹ️ Sobre o Brawlcaju</h3>
+
+        <p><strong>Projeto:</strong> Brawlcaju</p>
+        <p><strong>Versão:</strong> 1.0</p>
+        <p><strong>Finalidade:</strong> Comunidade de jogadores de Brawl Stars.</p>
+
+        <small>
+            Projeto independente, não afiliado à Supercell.
+        </small>
+
+    </div>
+<!-- SEGURANÇA DA CONTA -->
+<div class="content-card">
+
+    <h3>🔒 Segurança da conta</h3>
+
+    <p>
+        Gerencie a segurança e o acesso à sua conta Brawlcaju.
+    </p>
+
+    <div class="setting-item">
+
+        <div>
+            <strong>Senha da conta</strong>
+            <p>Altere sua senha de acesso ao Brawlcaju.</p>
+        </div>
+
+        <button type="button" id="alterarSenhaBtn">
+            Alterar senha
+        </button>
+
+    </div>
+
+</div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

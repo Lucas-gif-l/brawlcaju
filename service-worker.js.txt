@@ -1,0 +1,33 @@
+self.addEventListener("push", function(event) {
+    const dados = event.data
+        ? event.data.json()
+        : {
+            titulo: "Brawlcaju",
+            mensagem: "Você tem um novo aviso!"
+        };
+
+    const opcoes = {
+        body: dados.mensagem,
+        icon: "./logo.png",
+        badge: "./logo.png",
+        vibrate: [200, 100, 200],
+        data: {
+            url: "./index.html"
+        }
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(
+            dados.titulo || "Brawlcaju",
+            opcoes
+        )
+    );
+});
+
+self.addEventListener("notificationclick", function(event) {
+    event.notification.close();
+
+    event.waitUntil(
+        clients.openWindow("./index.html")
+    );
+});
